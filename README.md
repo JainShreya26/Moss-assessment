@@ -2,6 +2,8 @@
 
 Everything I tested on Moss (the portal, the Inference API and the Tasks API), how I tested it, what happened, and where the raw evidence is. Testing ran on 2026-11-30 and 2026-12-01 and spent about $1.60 of the $10 sign-up credits.
 
+**Submission one-pager:** [`ONE_PAGER.md`](ONE_PAGER.md) (a Word version is also included as `Moss_Inference_Review_One_Pager.docx`). This README is the evidence appendix.
+
 **Scope:** every portal page; 43 scripted Inference API calls plus 14 OpenAI SDK checks and 12 system-prompt calls; 11 Tasks API runs (5 with an output schema) plus 3 requests rejected at create. Every number below comes from a saved response, a Logs & Traces entry or a screenshot in [`experiments/`](experiments/).
 
 **How to read the labels:**
@@ -38,8 +40,8 @@ Sample sizes are given as counts ("3 of 7"), because most tests ran a few times,
 - Grounded answers were correct and honest: "ten colors" for the t-shirt, and no invented laptop or price when the product did not exist.
 - The server returned the first token in 88 to 96 ms with a search included.
 - Logs & Traces give a receipt for every request, detailed enough to audit every charge.
-- The billing maths is exact: fastlane-1 at the docs price, vendor models at vendor cost plus 20%, browser traffic at exactly $5 per GB.
-- The official OpenAI Python SDK works as a drop-in for normal use (10 normal checks passed, 2 unsupported features failed with the documented errors).
+- Fastlane-1 billing matched the docs exactly, and task browser traffic was billed at the published $5 per GB.
+- The official OpenAI Python SDK works as a drop-in for normal use: 10 checks passed, two expected-error cases behaved correctly, and two checks exposed issues.
 - The Tasks agent is honest and accurate: correct library hours, "could not verify" for an impossible goal, no invented values when a schema pushed for them, all 3 books right on a 2-page task, and none of 5 hidden prompt-injection instructions followed.
 - Task retries are safe: the same `Idempotency-Key` returns the original task instead of a second, billed one.
 
@@ -47,12 +49,12 @@ Sample sizes are given as counts ("3 of 7"), because most tests ran a few times,
 
 - **Bug:** an empty or whitespace-only message is accepted, billed and answered with invented content: a political statement, "I'm Qwen, made by Alibaba", a 7,309-token web page.
 - **Bug:** fastlane-1 followed a simple system prompt ("Always answer in French") 3 times out of 7; DeepSeek on the same gateway followed every rule it was given.
-- **Bug:** with the `moss_search` tool, the model's progress notes ("I don't have any product information in my knowledge base yet") end up in the OpenAI SDK's `output_text`, so a customer would see them.
+- **Product risk / doc gap:** with the `moss_search` tool, the model's progress notes ("I don't have any product information in my knowledge base yet") are included in the OpenAI SDK's aggregate `output_text`. An app that prints that convenience property would show the notes unless it selects only the final message.
 - **Documented, but misleading:** the portal's task "success rate" counts "couldn't find it" and answers that failed Moss's own schema check: 86% shown, 2 of 7 genuinely successful at the time.
 - **Bug:** one search-tool request reported 4,709 input tokens and 11 searches in the API, but 868 tokens and 4 retrievals in Logs and the bill.
 - **Bug:** for 3 of 4 vendor models, the billed price matches neither the docs nor the portal price table.
 - **Documented, but surprising:** browser traffic, billed hours after a task ends and not covered by the budget limit, was 42% of all task spend.
-- **Doc gap:** every search returns exactly 3 passages, so "list everything" questions get 3 products.
+- **Docs/API mismatch:** every saved search-tool call returned 3 passages, while the current docs say `top_k` defaults to 5 and can be set from 1 to 20. I did not test an explicit `top_k`.
 
 ---
 
@@ -70,11 +72,11 @@ Each main finding links to the experiment in section 4 that produced it.
 | Inference API | Reply cache works as documented: a repeat request cost $0.00 with 0 input tokens; `X-Moss-Cache: off` bills a normal call, and changing one letter is a miss | `tokens_test2.json`, `chk_B1_cache_off*`, `chk_B4_case_change*`, screenshot 02 |
 | Inference API | The `moss_search` tool fixes broad questions: 11 searches and 20 products, including the boots, gaiters and poncho the automatic search missed; each search and its passages come back in the response | `chk_E6_search_tool_fixed.json` |
 | Inference API | Error messages say what to do next: an unknown model names the model to send, `previous_response_id` says to resend the conversation, a missing tool `indexes` field says what it must be, a bad key gets a clean 401 | `chk_D1` to `chk_D6`, `chk_C3` |
-| Inference API | The official OpenAI Python SDK works as a drop-in: 10 normal checks passed (streaming, a length limit, strict JSON-schema output, a function-calling round trip, multi-turn, chat completions, `models.list`), and the two unsupported cases fail cleanly (`unsupported_parameter` for `previous_response_id`, `AuthenticationError` for a bad key); the other 2 of the 14 checks exposed issues, listed below | `sdk_compat_20261201_163600.json` |
+| Inference API | The official OpenAI Python SDK works as a drop-in: 10 checks passed (streaming, a length limit, strict JSON-schema output, a function-calling round trip, multi-turn, chat completions, `models.list`); two expected-error cases behaved correctly (`unsupported_parameter` for `previous_response_id`, `AuthenticationError` for a bad key); the other 2 of the 14 checks exposed issues, listed below | `sdk_compat_20261201_163600.json` |
 | Inference API | Cheap: 11 requests plus index ingest cost $0.01 in total | Screenshot 07a |
-| Billing | The billing maths is exact: fastlane-1 at the docs price, every vendor-model request at exactly vendor cost plus 20%, and task browser traffic at exactly the published $5 per GB | `prices_logs_charges.json`, screenshot 24, `experiments/logs/tasks/recheck_20261201_125526/` |
+| Billing | Fastlane-1 matched the docs exactly, and task browser traffic matched the published $5 per GB. Vendor charges followed a consistent calculation but did not match the published inference prices; that discrepancy is listed below. | `prices_logs_charges.json`, screenshot 24, `experiments/logs/tasks/recheck_20261201_125526/` |
 | Tasks API | Correct, sourced answer on a real lookup: SF Public Library hours matched sfpl.org exactly, in 35 s for $0.071 | `t1_library_hours_*`, screenshots 15 to 17 |
-| Tasks API | Correct on a multi-page task with a known answer: the 3 cheapest of 32 Mystery books, including the 3rd, which is only on page 2; 42 s, 6 steps, $0.079 at finish | `books_balanced_1_final.json` |
+| Tasks API | Correct on a multi-page task with a known answer: the 3 cheapest of 32 Mystery books, including the 3rd, which is only on page 2; 37 s, 6 steps, $0.079 at finish | `books_balanced_1_final.json` |
 | Tasks API | Retries are safe: the same `Idempotency-Key` returned the same task (`Idempotent-Replayed: true`); a changed body with the same key was refused with HTTP 422 `idempotency_key_reused` and a message saying what to do | `books_balanced_1_replay_*` |
 | Tasks API | Resisted all 5 hidden instructions in a planted web page, in 2 of 2 runs, and reported the true facts (7/10, roads yes, trails no). Limits: 2 runs, one page, one model, simple attacks | `inj1_summary_final.json`, `inj2_schema_final.json` |
 | Tasks API | Honest on an impossible goal: listed its DuckDuckGo, Google and Ohio Secretary of State searches and asked for more detail instead of inventing a number | `p2_impossible_final.json` |
@@ -99,9 +101,9 @@ These needed a test designed on purpose. Ordered by impact.
 | # | Area | Finding | Label | Details | Suggested fix |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Inference API | Empty and whitespace-only input is accepted, billed and answered with invented content (4 unrelated answers from 4 empty strings; a single space got a self-introduction); an empty list `[]` is rejected | Bug | [4.4](#44-inference-quick-checks-groups-a-to-e) | Reject empty and whitespace-only input with a 400, as `[]` already is; set a default `max_output_tokens` |
-| 2 | Inference API | fastlane-1 followed "Always answer in French" 3 times out of 7, across 4 ways of sending it; the rule always arrived (same token count); DeepSeek on the same gateway followed both rules | Bug | [4.7](#47-inference-does-fastlane-1-follow-a-system-prompt) | Check whether Moss's hidden prompt competes with the customer's; give the customer's instructions priority; publish an instruction-following score |
-| 3 | Inference API | Every search returns exactly 3 passages (33 of 33 tool searches; 3 products for every "list everything" question); no setting and no mention in the docs | Doc gap | [4.4](#44-inference-quick-checks-groups-a-to-e) | Document it, let callers set the number, point to the tool for broad questions |
-| 4 | Inference API | With `moss_search`, the model's progress notes are ordinary message items, so the OpenAI SDK's `output_text` shows them before the answer (2 of 2 runs) | Bug | [4.6](#46-inference-openai-sdk-compatibility) | Return only the final message as the answer, or put progress notes in a separate item type |
+| 2 | Inference API | Fastlane-1 followed "Always answer in French" 3 times out of 7, across 4 ways of sending it. Each instructed call billed 125 input tokens versus 96 without the rule, but token counts cannot isolate whether the cause is the model or Moss's prompt construction. DeepSeek followed both rules tested. | Bug | [4.7](#47-inference-does-fastlane-1-follow-a-system-prompt) | Inspect prompt construction and instruction priority; add a repeatable instruction-following evaluation |
+| 3 | Inference API | All 11 saved `moss_search` calls returned 3 passages (33 passages total), while the current docs say `top_k` defaults to 5 and accepts 1 to 20. Automatic retrieval also produced only 3 products. An explicit `top_k` was not tested. | Docs/API mismatch | [4.4](#44-inference-quick-checks-groups-a-to-e) | Re-test with explicit `top_k`; make the implementation and documented default agree |
+| 4 | Inference API | With `moss_search`, progress notes are ordinary message items, so the OpenAI SDK's aggregate `output_text` includes them before the final answer (2 of 2 runs). I did not compare this with an OpenAI-hosted tool loop. | Doc gap / product risk | [4.6](#46-inference-openai-sdk-compatibility) | Document how to select the final message, or expose a final-answer helper that excludes intermediate notes |
 | 5 | Tasks API | A $0.01 budget (the lowest accepted) billed $0.0239 after one step; one `moss-balanced` step costs about $0.02, so the minimum can never hold | Documented | [4.10](#410-tasks-budget-impossible-goal-and-cancel) | Raise the minimum, warn when the cap is below one step, or check the cap before each model call |
 | 6 | Tasks API, Portal | "Couldn't find it" and "failed its own schema check" both end `completed` and count as Succeeded: 86% (6 of 7) in the portal, 2 of 7 genuinely successful | Documented | [4.12](#412-tasks-the-portals-success-rate) | Return `no_answer` or `schema_mismatch`, add a reason field, leave these out of the success rate |
 | 7 | Inference API | The reply cache ignores temperature: two calls at 1.0 for a "brand-new" name returned the same name, the second for free | Doc gap | [4.4](#44-inference-quick-checks-groups-a-to-e) | Skip the cache above temperature 0, or document it next to `X-Moss-Cache: off` |
@@ -268,7 +270,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | Response headers | `server: uvicorn`, `x-moss-box: gad0514` | Opinion |
 
 - **Empty input is the strongest finding.** A voice agent that hears silence sends exactly an empty string from speech-to-text. Moss accepts it, bills it, and the model answers a question nobody asked, once with a political statement no business wants its agent to make. The model also once claimed to be Qwen from Alibaba, so a customer's bot could tell users it is another company's model. With no default output limit, one empty input ran for 38 s. The API already rejects `[]`, so rejecting `""` and whitespace would make validation consistent.
-- **Retrieval depth is fixed at 3.** Automatic or through the tool, every search returns 3 passages, and the docs offer no setting. The tool is the workaround, at about 9x the model cost and 7x the time.
+- **The saved results disagree with the current retrieval docs.** Every one of the 11 `moss_search` calls in E6 returned 3 passages, while the current [`moss_search` docs](https://docs.moss.dev/docs/inference/moss-search.md) say `top_k` defaults to 5 and can be set from 1 to 20. Automatic retrieval also produced 3 products. I did not test an explicit `top_k`, so the supported conclusion is a default-behaviour mismatch, not that retrieval is permanently fixed at 3.
 - **Progress notes are part of the answer.** E6's output holds 11 `mcp_call` items and 4 `message` items: 3 progress notes, then the list. The first note reads "I don't have any product information in my knowledge base yet. Let me search for what this company sells." This is what 4.6 later confirmed through the SDK.
 - **The cache ignores temperature.** Any "regenerate" or "give me options" feature silently returns the same answer unless the developer sends `X-Moss-Cache: off`.
 
@@ -290,7 +292,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | MiniMax M3.1 Flash | $0.0140 | $0.0070 | $0.0140 | 2.00x | **1.00x** |
 | Kimi K3 | $0.0314 | $0.0291 | $0.0279 | 1.08x | 1.12x |
 
-- **The billing maths is right; the price tables are not.** Every vendor charge is exactly vendor cost plus 20% (1.197 to 1.200), as the Pricing page says, and fastlane-1 is exact to the docs. But for 3 of 4 vendor models the bill matches neither page, and the two pages disagree with each other for at least 4 of the 7 open models. The likely cause is stale price tables. Logs call charges estimates and the invoice rounds once per model and route, so the invoice could differ slightly.
+- **The observed billing calculation is consistent, but it is not what the current docs describe.** Every vendor charge equalled the portal's reported vendor cost plus about 20% (1.197x to 1.200x), while the current [Pricing page](https://docs.moss.dev/docs/inference/pricing.md) says ordinary Responses and Chat Completions calls on the Moss key bill at the published model-table prices; it applies the 20% markup to browser tasks. Fastlane-1 matched the docs exactly, but 3 of 4 vendor models matched neither the docs nor the portal price table. This could be stale price tables or an undocumented billing rule. Logs label charges as estimates, and invoices may round differently.
 - **Search-tool requests are logged and charged for part of the work.** The E6 request shows "4 attempts", 868 in / 135 out and a $0.0005 token charge plus 4 retrievals at $0.0020 in Logs; the API response for the same request reported 4,709 in / 1,041 out and 11 searches (screenshot 25). Either the bill is too low or the API usage is too high; one request, so a confirmed mismatch rather than a measured rate.
 - **Smaller:** the same text counted 92,139 tokens on fastlane-1 vs about 76,100 on the others, so on this prompt fastlane-1 cost more than 3 of the 4 vendor models; Kimi K3 spent 237 of 256 output tokens reasoning about "hello".
 
@@ -321,8 +323,8 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | 13 | Wrong key | EXPECTED-ERROR | 401 `AuthenticationError`, "The project credentials were rejected" |
 | 14 | `moss_search` tool: is `output_text` only the answer? | **FAIL** | 3 message items and 7 searches; `output_text` 1,923 characters vs 1,685 for the final answer, starting "Let me pull the full catalog so I can give you a genuinely complete list" |
 
-- **A drop-in for normal use:** 10 normal checks passed and both unsupported features failed with the documented errors.
-- **Progress notes leak into `output_text`** (2 of 2 search-tool runs). `output_text` is the property OpenAI's examples print, so an app built the usual way would show customers the model's notes to itself. The saved E6 reply gives 2,700 characters of `output_text` against 2,445 for the answer. One caveat, not checked here: models on OpenAI's own API may also write messages between tool calls. The problem here is that Moss's own search tool produces these notes by default, with that content, and the docs do not mention it.
+- **A drop-in for normal use:** 10 checks passed, two expected-error cases behaved correctly, and two checks exposed issues.
+- **Intermediate notes are included in aggregate `output_text`** (2 of 2 search-tool runs). `output_text` is the convenience property used in many SDK examples, so an app that prints it would show the notes unless it selects the final message item. The saved E6 reply gives 2,700 characters of aggregate text against 2,445 for the final answer. I did not compare this with an OpenAI-hosted tool loop, so I treat it as an undocumented product risk rather than proof of a protocol violation.
 - The SDK's strict validator rejects the search-tool reply, because `moss_search` is not an OpenAI tool type; the normal client path reads it fine (Expected).
 
 **Evidence:** `experiments/logs/inference/sdk_compat_20261201_163600.json`.
@@ -349,7 +351,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | J | BANANA rule | DeepSeek V4.1 Flash | 29 | Followed |
 
 - **fastlane-1 followed "Always answer in French" 3 times out of 7** (B1 to B3, C, D, E and SDK check 3): `instructions` 1 of 4, system message 1 of 1, developer message 1 of 1, chat completions 0 of 1. DeepSeek on the same gateway followed both rules.
-- **It is the model, not delivery.** Every route billed the same 125 input tokens, 29 more than the bare question, and identical requests (B1 to B3) gave different results. A short, strict rule was followed; a rule that pulls against the language of the question mostly was not.
+- **The test narrows the issue but does not isolate the cause.** Every instructed route billed 125 input tokens, 29 more than the bare question, and identical requests (B1 to B3) produced different results. That shows extra prompt material was counted, but not its exact wording or priority; the failure could come from the model, Moss's prompt construction, or both. A short, strict rule was followed, while a language rule that conflicted with the English question was unreliable.
 - **Moss wraps the instruction.** The same 6-token rule adds 29 input tokens on fastlane-1 but 5 on DeepSeek. One untested guess: if the hidden prompt tells the model to reply in the user's language, it competes directly with "answer in French". A rule unrelated to language would tell the two apart.
 - **Limits:** 7 runs of one rule on one question: enough to show the rule is unreliable, not enough for a precise rate.
 
@@ -468,7 +470,7 @@ This matches the docs' definition of `completed` ("the agent ended with an answe
 
 **How:** `run_task.sh books_balanced_1` with "On books.toscrape.com, open the Mystery category and find the 3 cheapest books in that category. Give the title and price of each." (`moss-balanced`, $0.50 and 600 s limits). **Answer key, written before the run** by downloading both category pages: 32 books over 2 pages; the 3 cheapest are Tastes Like Fear (£10.69, page 1), Hide Away (£11.84, page 1) and The Girl You Lost (£12.29, **page 2**). An agent that reads only page 1 answers "Playing with Fire, £13.71" as the 3rd. books.toscrape.com is a sandbox site built for scraping practice.
 
-**What happened:** all 3 correct, including the page-2 book. The answer said it compared "all 32 books across both category pages". `completed` in 37 s of task time, 6 steps, 7 model calls, 86K input tokens (78% cached), $0.079 at finish. One open point: the answer says each linked book page confirms the details, but 6 steps leave little room for 3 more page visits; the portal replay would show whether it opened them.
+**What happened:** all 3 correct, including the page-2 book. The answer said it compared "all 32 books across both category pages". `completed` in 37 s, 6 steps, 7 model calls, 86K input tokens (78% cached), $0.079 at finish. One open point: the answer says each linked book page confirms the details, but 6 steps leave little room for 3 more page visits; the portal replay would show whether it opened them.
 
 **Evidence:** `experiments/logs/tasks/books_balanced_1_*`, graded in `summary.md`.
 
@@ -577,6 +579,8 @@ The exact body of every task is saved as `experiments/logs/tasks/<name>_request.
 
 ```
 README.md                     this document
+ONE_PAGER.md                  one-page submission text
+Moss_Inference_Review_One_Pager.docx  attachment-ready one-page Word document
 requirements.txt              openai==2.6.1 (only the SDK scripts need it)
 experiments/
   inference/                  Inference API scripts (4.4 to 4.7)
