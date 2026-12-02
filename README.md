@@ -2,7 +2,7 @@
 
 Everything I tested on Moss (the portal, the Inference API and the Tasks API), how I tested it, what happened, and where the raw evidence is. Testing ran on 2026-11-30 and 2026-12-01 and spent about $1.60 of the $10 sign-up credits.
 
-**Submission one-pager:** [`ONE_PAGER.md`](ONE_PAGER.md) (a Word version is also included as `Moss_Inference_Review_One_Pager.docx`). This README is the evidence appendix.
+**Submission one-pager:** [`ONE_PAGER.md`](ONE_PAGER.md) (Word and PDF versions are also included as `Moss_Inference_Review_One_Pager.docx` and `Moss_Inference_Review_One_Pager.pdf`). This README is the evidence appendix.
 
 **Scope:** every portal page; 43 scripted Inference API calls plus 14 OpenAI SDK checks and 12 system-prompt calls; 11 Tasks API runs (5 with an output schema) plus 3 requests rejected at create. Every number below comes from a saved response, a Logs & Traces entry or a screenshot in [`experiments/`](experiments/).
 
@@ -123,7 +123,7 @@ Real, but found by reading pages, headers or output rather than by a designed te
 | Area | Issue | Label | Evidence | Suggested fix |
 | --- | --- | --- | --- | --- |
 | Docs | The Inference Quickstart tells new users to "add credits on the Billing page first", but a Developer account starts with $10 of sign-up credits ("$10 once at signup"), so nothing needs to be bought to try it. Pricing's "no included allowance" is consistent: inference has no free quota apart from credits | Opinion | Screenshots 08, 09, 11b | Say that sign-up credits cover the first calls |
-| Portal | The Usage page shows what was spent, never what is left of the credits | Opinion | Screenshots 07a, 20 | Show the balance and a runway estimate next to spend |
+| Portal | The credit balance appears only on Settings > Billing ($8.38 on 2026-12-01); the Usage page, where spend is shown, never shows what is left | Opinion | Screenshots 07a, 20, 27 | Show the balance and a runway estimate next to spend on Usage |
 | Docs | `moss-fast`, `moss-balanced` and `moss-advanced` have no published price, so task costs cannot be checked | Doc gap | Portal Models page, docs Pricing | List them on both pages |
 | Portal | Usage totals disagree and are not labelled: the table showed 2,859 in / 522 out while the chart showed 3.6K (cache-hit output included); later the chart "Inference tokens" said 604K while the table row with the same name said 4.3K in / 941 out, because the chart includes task tokens (598,790) | Bug | Screenshots 07a, 07b, 20, 21 | One basis per name; label cache hits and task tokens separately |
 | Portal | The Usage trends chart stacks bytes and tokens on one unlabelled 0 to 1.2 axis; its tooltip says "Text queries 0" while the table says 8 retrievals | Opinion | Screenshot 19 | One chart per unit, labelled axes |
@@ -199,7 +199,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 
 **What happened:** the Logs page is the strongest part of the portal; it made the billing checks in 4.5 possible. The weak spots are numbers that disagree between pages: prices (4.5), Usage totals, and the Tasks success rate (4.12). All portal findings are in 2.3; the screenshots are indexed in section 9.
 
-**Evidence:** `experiments/screenshots/` (31 files).
+**Evidence:** `experiments/screenshots/` (32 files).
 
 ### 4.2 Inference: fixed prompt overhead and the reply cache
 
@@ -544,7 +544,7 @@ Retries are safe, exactly as documented, and the error is specific and says what
 | Tasks API: books and both injection runs, at finish (traffic not yet billed when checked) | $0.19 |
 | **Total** | **about $1.60 of the $10 credits** |
 
-The cost reported when each task finished added up to $0.94; browser traffic billed later accounts for the difference.
+The cost reported when each task finished added up to $0.94; browser traffic billed later accounts for the difference. The Billing page showed a balance of $8.38 on the evening of 2026-12-01, so $1.62 of the $10 had been used, which matches the total above (screenshot 27).
 
 ---
 
@@ -583,6 +583,7 @@ The exact body of every task is saved as `experiments/logs/tasks/<name>_request.
 README.md                     this document
 ONE_PAGER.md                  one-page submission text
 Moss_Inference_Review_One_Pager.docx  attachment-ready one-page Word document
+Moss_Inference_Review_One_Pager.pdf   the same one-pager as a PDF
 requirements.txt              openai==2.6.1 (only the SDK scripts need it)
 experiments/
   inference/                  Inference API scripts (4.4 to 4.7)
@@ -593,7 +594,7 @@ experiments/
     tasks/                    every task: request, create response, final record, cancel and replay output,
                               recheck_20261201_125526/ (the next-day cost re-check), summary.md
     portal/                   the expired-certificate check for the old docs domain
-  screenshots/                31 portal and docs screenshots (section 9)
+  screenshots/                32 portal and docs screenshots (section 9)
 ```
 
 In `experiments/logs/inference/`, `chk_<name>_meta.txt` holds the HTTP status and client timings for each quick check, and `ground_*_timing.txt` the client timing for each grounding request.
@@ -637,3 +638,4 @@ All in `experiments/screenshots/`, captured 2026-11-30 unless noted.
 | `24_logs_deepseek_flash_charge.jpg` | DeepSeek V4.1 Flash, 76,091 in / 280 out: charge $0.0096 (vendor cost $0.0080), about 2x both price pages |
 | `25_logs_search_tool_4_attempts.jpg` | The search-tool request in Logs: "4 attempts", 868 in / 135 out, $0.0005 plus $0.0020 retrievals (the API reported 4,709 in / 1,041 out) |
 | `26_tasks_list_86pct_costs_changed.webp` | Tasks list, 11:36 PM: 86% (6 of 7) with the failed schema checks counted as Succeeded; T1, P2 and P3 now $0.106, $0.149 and $0.383 |
+| `27_billing_current_balance.jpg` | Settings > Billing, 2026-12-01: current balance $8.38, the only page that shows what is left |
