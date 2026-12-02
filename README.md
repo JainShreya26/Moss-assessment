@@ -11,7 +11,10 @@ Everything I tested on Moss (the portal, the Inference API and the Tasks API), h
 | Label | Meaning |
 |---|---|
 | **Bug** | Contradicts the docs, or two parts of Moss contradict each other, or it is clearly wrong |
+| **Docs/API mismatch** | The API behaved differently from the current docs, but the test did not cover every setting, so it is not yet called a bug |
+| **Quality issue** | The model's output was unreliable; nothing contradicts the docs |
 | **Doc gap** | Works, but the behaviour is not documented and surprises a developer |
+| **Product risk** | Works as built, but likely to cause a problem in a real app |
 | **Documented** | The docs describe it, so the criticism is of the design, not an error |
 | **Expected** | Normal for this kind of product; listed so it is not mistaken for a bug |
 | **Unconfirmed** | Seen, but needs one more check before it is claimed |
@@ -47,10 +50,10 @@ Sample sizes are given as counts ("3 of 7"), because most tests ran a few times,
 
 **Main problems**
 
-- **Bug:** an empty or whitespace-only message is accepted, billed and answered with invented content: a political statement, "I'm Qwen, made by Alibaba", a 7,309-token web page.
-- **Bug:** fastlane-1 followed a simple system prompt ("Always answer in French") 3 times out of 7; DeepSeek on the same gateway followed every rule it was given.
-- **Product risk / doc gap:** with the `moss_search` tool, the model's progress notes ("I don't have any product information in my knowledge base yet") are included in the OpenAI SDK's aggregate `output_text`. An app that prints that convenience property would show the notes unless it selects only the final message.
-- **Documented, but misleading:** the portal's task "success rate" counts "couldn't find it" and answers that failed Moss's own schema check: 86% shown, 2 of 7 genuinely successful at the time.
+- **Bug:** an empty or whitespace-only message is accepted, billed and answered with content nobody asked for: a political statement, a self-introduction as "Qwen, made by Alibaba" (probably the base model showing through), a 7,309-token web page.
+- **Quality issue:** fastlane-1 followed a simple system prompt ("Always answer in French") 3 times out of 7; DeepSeek on the same gateway followed every rule it was given.
+- **Doc gap / product risk:** with the `moss_search` tool, the model's progress notes ("I don't have any product information in my knowledge base yet") are included in the OpenAI SDK's aggregate `output_text`. An app that prints that convenience property would show the notes unless it selects only the final message.
+- **Documented, but misleading:** the portal's task "success rate" counts "couldn't find it" and answers that failed Moss's own schema check: 86% shown, while only 2 of the 7 tasks gave a usable answer. The other 4 were tasks I made impossible or contradictory on purpose; the agent handled them honestly, but the dashboard cannot tell them from real answers.
 - **Bug:** one search-tool request reported 4,709 input tokens and 11 searches in the API, but 868 tokens and 4 retrievals in Logs and the bill.
 - **Bug:** for 3 of 4 vendor models, the billed price matches neither the docs nor the portal price table.
 - **Documented, but surprising:** browser traffic, billed hours after a task ends and not covered by the budget limit, was 42% of all task spend.
@@ -100,19 +103,18 @@ These needed a test designed on purpose. Ordered by impact.
 
 | # | Area | Finding | Label | Details | Suggested fix |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Inference API | Empty and whitespace-only input is accepted, billed and answered with invented content (4 unrelated answers from 4 empty strings; a single space got a self-introduction); an empty list `[]` is rejected | Bug | [4.4](#44-inference-quick-checks-groups-a-to-e) | Reject empty and whitespace-only input with a 400, as `[]` already is; set a default `max_output_tokens` |
-| 2 | Inference API | Fastlane-1 followed "Always answer in French" 3 times out of 7, across 4 ways of sending it. Each instructed call billed 125 input tokens versus 96 without the rule, but token counts cannot isolate whether the cause is the model or Moss's prompt construction. DeepSeek followed both rules tested. | Bug | [4.7](#47-inference-does-fastlane-1-follow-a-system-prompt) | Inspect prompt construction and instruction priority; add a repeatable instruction-following evaluation |
-| 3 | Inference API | All 11 saved `moss_search` calls returned 3 passages (33 passages total), while the current docs say `top_k` defaults to 5 and accepts 1 to 20. Automatic retrieval also produced only 3 products. An explicit `top_k` was not tested. | Docs/API mismatch | [4.4](#44-inference-quick-checks-groups-a-to-e) | Re-test with explicit `top_k`; make the implementation and documented default agree |
+| 1 | Inference API | Empty and whitespace-only input is accepted, billed and answered with content nobody asked for (4 unrelated answers from 4 empty strings; a single space got a self-introduction); an empty list `[]` is rejected | Bug | [4.4](#44-inference-quick-checks-groups-a-to-e) | Reject empty and whitespace-only input with a 400, as `[]` already is; set a default `max_output_tokens` |
+| 2 | Inference API | Fastlane-1 followed "Always answer in French" 3 times out of 7, across 4 ways of sending it. Each instructed call billed 125 input tokens versus 96 without the rule, but token counts cannot isolate whether the cause is the model or Moss's prompt construction. DeepSeek followed both rules tested. | Quality issue | [4.7](#47-inference-does-fastlane-1-follow-a-system-prompt) | Inspect prompt construction and instruction priority; add a repeatable instruction-following evaluation |
+| 3 | Inference API | All 11 saved `moss_search` calls returned 3 passages (33 passages total), while the current docs say `top_k` defaults to 5 and accepts 1 to 20. The model never set `top_k`, and each result was about 400 characters (the cap is 8,000) with no "did not fit" line, so neither explains the 3. Automatic retrieval, whose hit count is not documented, also produced 3 products. An explicit `top_k` was not tested. | Docs/API mismatch | [4.4](#44-inference-quick-checks-groups-a-to-e) | Re-test with explicit `top_k`; make the implementation and documented default agree |
 | 4 | Inference API | With `moss_search`, progress notes are ordinary message items, so the OpenAI SDK's aggregate `output_text` includes them before the final answer (2 of 2 runs). I did not compare this with an OpenAI-hosted tool loop. | Doc gap / product risk | [4.6](#46-inference-openai-sdk-compatibility) | Document how to select the final message, or expose a final-answer helper that excludes intermediate notes |
 | 5 | Tasks API | A $0.01 budget (the lowest accepted) billed $0.0239 after one step; one `moss-balanced` step costs about $0.02, so the minimum can never hold | Documented | [4.10](#410-tasks-budget-impossible-goal-and-cancel) | Raise the minimum, warn when the cap is below one step, or check the cap before each model call |
-| 6 | Tasks API, Portal | "Couldn't find it" and "failed its own schema check" both end `completed` and count as Succeeded: 86% (6 of 7) in the portal, 2 of 7 genuinely successful | Documented | [4.12](#412-tasks-the-portals-success-rate) | Return `no_answer` or `schema_mismatch`, add a reason field, leave these out of the success rate |
-| 7 | Inference API | The reply cache ignores temperature: two calls at 1.0 for a "brand-new" name returned the same name, the second for free | Doc gap | [4.4](#44-inference-quick-checks-groups-a-to-e) | Skip the cache above temperature 0, or document it next to `X-Moss-Cache: off` |
-| 8 | Inference API, Portal | One search-tool request: 4,709 in / 1,041 out and 11 searches in the API response; 868 / 135, "4 attempts" and 4 retrievals in Logs and the bill | Bug | [4.5](#45-inference-which-price-is-really-billed) | Log and bill every model round and every search |
+| 6 | Tasks API, Portal | "Couldn't find it" and "failed its own schema check" both end `completed` and count as Succeeded: 86% (6 of 7) in the portal, while only 2 of the 7 gave a usable answer (the other 4 were my deliberately impossible or contradictory tasks, which the agent handled honestly) | Documented | [4.12](#412-tasks-the-portals-success-rate) | Return `no_answer` or `schema_mismatch`, add a reason field, leave these out of the success rate |
+| 7 | Inference API | Sampled requests are cached too: the same request sent twice at temperature 1.0 ("invent a brand-new name") returned the same name, the second time for free. The docs say the cache answers any identical request, so this is by design; a change of temperature alone was not tested | Documented | [4.4](#44-inference-quick-checks-groups-a-to-e) | Skip the cache above temperature 0, or warn next to `X-Moss-Cache: off` that sampled requests are cached |
+| 8 | Inference API, Portal | One search-tool request: 4,709 in / 1,041 out and 11 searches in the API response; 868 / 135, "4 attempts" and 4 retrievals in Logs and the bill. The docs bill each `moss_search` call as one retrieval, so 11 searches should be 11 retrievals; the 4 matches the request's 4 model rounds | Bug | [4.5](#45-inference-which-price-is-really-billed) | Log and bill every model round and every search |
 | 9 | Pricing | With the cache off and the same long prompt, 3 of 4 vendor models were billed at a price matching neither the docs nor the portal (DeepSeek V4.1 Flash about 2x both); fastlane-1 matched the docs exactly | Bug | [4.5](#45-inference-which-price-is-really-billed) | One pricing source read by both pages and the biller; an "updated" date |
 | 10 | Tasks API, Portal | Browser traffic is filled in 3 to 8 hours after a task ends, is not covered by `max_cost_usd`, and was 42% of all task spend; the Tasks list shows the earlier figure with no "pending" mark | Documented | [4.13](#413-tasks-the-cost-that-arrives-later) | Mark costs as pending until traffic is in; offer a limit that covers traffic |
 | 11 | Tasks API | Cancel was accepted at about 99 s and $0.197; the task ran about 18 s and 2 more steps, ending at $0.210 | Documented | [4.10](#410-tasks-budget-impossible-goal-and-cancel) | Define "soon" in the docs; show the cost at the moment of cancel |
-| 12 | Inference API | 86 hidden input tokens on every fastlane-1 call, not documented or shown in Logs and never billed at the cached price; a 6-token system prompt adds 29 tokens on fastlane-1 but 5 on DeepSeek | Doc gap | [4.2](#42-inference-hidden-tokens-and-the-reply-cache) | Document the overhead, show it in Logs, bill it at the cached price |
-| 13 | Inference API | 4 of 4 reply-cache hits reported a different output token count for identical text (10 vs 8, 183 vs 195, 13 vs 5, 3 vs 2) | Bug | [4.2](#42-inference-hidden-tokens-and-the-reply-cache) | Store and return the original usage with the cached reply |
+| 12 | Inference API | 86 input tokens of fixed prompt overhead on every fastlane-1 call, not documented or shown in Logs; a 6-token system prompt adds 29 tokens on fastlane-1 but 5 on DeepSeek | Doc gap | [4.2](#42-inference-fixed-prompt-overhead-and-the-reply-cache) | Document the overhead and show it in Logs |
 
 ### 2.3 Smaller issues
 
@@ -120,21 +122,22 @@ Real, but found by reading pages, headers or output rather than by a designed te
 
 | Area | Issue | Label | Evidence | Suggested fix |
 | --- | --- | --- | --- | --- |
-| Docs | Credits explained three ways: Billing says "$10 once at signup", Pricing says "no included allowance", Quickstart says to add credits first | Bug | Screenshots 08, 09, 11b | Align Quickstart and Pricing with the plans table |
-| Portal | No remaining balance anywhere: Usage and Billing show what was spent, never what is left | Opinion | Screenshots 07a, 20 | Show the balance and a runway estimate |
+| Docs | The Inference Quickstart tells new users to "add credits on the Billing page first", but a Developer account starts with $10 of sign-up credits ("$10 once at signup"), so nothing needs to be bought to try it. Pricing's "no included allowance" is consistent: inference has no free quota apart from credits | Opinion | Screenshots 08, 09, 11b | Say that sign-up credits cover the first calls |
+| Portal | The Usage page shows what was spent, never what is left of the credits | Opinion | Screenshots 07a, 20 | Show the balance and a runway estimate next to spend |
 | Docs | `moss-fast`, `moss-balanced` and `moss-advanced` have no published price, so task costs cannot be checked | Doc gap | Portal Models page, docs Pricing | List them on both pages |
 | Portal | Usage totals disagree and are not labelled: the table showed 2,859 in / 522 out while the chart showed 3.6K (cache-hit output included); later the chart "Inference tokens" said 604K while the table row with the same name said 4.3K in / 941 out, because the chart includes task tokens (598,790) | Bug | Screenshots 07a, 07b, 20, 21 | One basis per name; label cache hits and task tokens separately |
 | Portal | The Usage trends chart stacks bytes and tokens on one unlabelled 0 to 1.2 axis; its tooltip says "Text queries 0" while the table says 8 retrievals | Opinion | Screenshot 19 | One chart per unit, labelled axes |
-| Portal | Usage showed 4 min of cloud browser time, but 6 min were billed (each task rounds up to a whole minute); $0.002 | Doc gap | Screenshot 20, `browser_usd` in task records | Show billed minutes, or say that each task rounds up |
+| Portal | Usage showed 4 min of cloud browser time while 6 min were billed ($0.002). Pricing documents the rounding up to a whole minute per task; Usage shows the unrounded total | Opinion | Screenshot 20, `browser_usd` in task records | Show billed minutes |
 | Tasks API | Two cost fields: `usage.cost_usd` (model only) and `usage.cost.total_usd` (with browser); the first is not explained | Doc gap | `t1_library_hours_final.json` | Keep one total, or document the model-only field |
 | Both APIs | Uneven error codes: on Tasks `code` repeats `type`, there is no `param` field and "v0" appears in a customer message; Inference has specific codes for some errors but the generic `invalid_request_error` for others | Opinion | `b1_*` to `b3_*`, `chk_D*`, `chk_C3*` | Specific codes everywhere, plus `param` |
-| Inference API | Rate-limit headers: `x-ratelimit-limit-requests: 120` but `remaining-requests` reads 8 to 10, because "remaining" counts the 10-request burst bucket | Doc gap | `chk_*_headers.txt` | Document both buckets |
+| Inference API | The docs list 120 requests per minute sustained and 10 burst, but the headers pair `x-ratelimit-limit-requests: 120` with `remaining-requests` of 8 to 10, which counts the burst bucket | Opinion | `chk_*_headers.txt` | Report both buckets in the headers, or say which one `remaining` counts |
+| Inference API | 4 of 4 reply-cache hits reported a different output token count for identical text (10 vs 8, 183 vs 195, 13 vs 5, 3 vs 2); no cost effect, since cache hits are free | Bug | [4.2](#42-inference-fixed-prompt-overhead-and-the-reply-cache) | Store and return the original usage with the cached reply |
+| Inference API | Automatic grounding does not say which passages were used: `annotations: []` on every grounded response, and the docs offer no citation option; the `moss_search` route does return its passages | Opinion | `ground_*.json` | An option to return the passages used |
 | Portal, Tasks API | Same things, different names: `completed` vs Succeeded; `browser` vs "Web search"; portal "in" excludes cached tokens, API `input_tokens` includes them | Opinion | T1 record, screenshots 16, 20, 22 | One vocabulary |
-| Portal | The Connect page says `pip install moss`; the docs require `moss>=1.22.0` | Bug | Screenshots 11, 11b | Pin the version |
 | Portal | The Playground starts on "No indexes" although the project has an index | Opinion | Screenshot 13 | Default to the project's indexes |
 | Portal | "Retrieval 0ms" when no search ran reads like a very fast search | Opinion | Screenshot 12 | Show "off" |
 | Portal | Home never says why to use Moss instead of a model provider directly | Opinion | Home page | A one-line value statement |
-| Portal | Inconsistent shell: some pages drop the project from the URL; tab titles switch between "Inference Portal" and "Moss Inference"; Usage lists Session minutes, which inference does not bill | Opinion | Portal URLs and titles | One naming scheme, project-scoped pages |
+| Portal | Inconsistent shell: some pages drop the project from the URL; tab titles switch between "Inference Portal" and "Moss Inference" | Opinion | Portal URLs and titles | One naming scheme, project-scoped pages |
 | Docs | The old docs address `docs.usemoss.dev` serves a certificate that expired on 2026-04-03; the portal links to `docs.moss.dev`, so only old links hit it | Bug | `experiments/logs/portal/docs_usemoss_cert_expired.txt` | Redirect or renew |
 | Inference API | Internal names in response headers: `server: uvicorn`, `x-moss-box: gad0514` | Opinion | `chk_*_headers.txt` | Strip them at the edge |
 | Tasks API | Task records carry fields the API reference does not list (`video_state`, `video_available`), and `script` was missing from 6 of 7 records at finish but present as `null` when fetched again | Doc gap | `recheck_20261201_125526/` vs `*_final.json` | Document the fields; return the same shape every time |
@@ -155,6 +158,8 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | Tasks API | A cancelled task returns `result: null`, so $0.21 of work in P3 produced nothing | A stopped task normally has no answer | Return the partial findings |
 | Tasks API | While running, `total_usd` leaves out browser time (and traffic for hours after) | Browser time is billed per minute at the end | Label the live figure as model-only |
 | Inference API | Grounding adds about 333 input tokens per call | Retrieved passages become part of the prompt | A worked cost example |
+| Inference API | A retrieval ($0.0005) can cost more than the short answer it grounds ($0.0003) | Documented: $0.50 per 1,000 retrievals on every model | Show the retrieval share in the Playground |
+| Inference API | The 86-token fixed prompt on fastlane-1 is never billed at the cached price | Prefix caches store whole blocks of tokens; the only fastlane-1 call with cached tokens (E6, 1,664 = 13 x 128) is consistent with 128-token blocks, longer than the 86-token prompt | None |
 | Inference API | Cache lifetime is undocumented: a repeat 52 minutes later was not a hit | Nothing promises a longer cache | Document the lifetime |
 | Tasks API | `cancel_requested` is `true` during a cancel but `false` in the final cancelled record | It may mean "a cancel is pending" | `cancelled_by` and `cancelled_at` fields |
 | Tasks API | Failed and cancelled tasks are billed | Documented, and normal | None |
@@ -165,9 +170,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 
 | Area | Possible issue | What I saw | How to confirm |
 | --- | --- | --- | --- |
-| Inference API | Automatic grounding does not say which passages were used | `annotations: []` on every grounded response; the `moss_search` route does return its passages | Check the docs for a citation option |
 | Inference API | The first search after idle is slow | 2,298 ms in retrieval (`x-moss-retrieve-ms`), then 17 ms on the next call | `experiments/inference/inf_checks.sh F` after 30+ minutes idle |
-| Pricing | A search costs more than the answer it grounds | $0.0005 per retrieval vs $0.0003 for the model answer | Check the docs' search price |
 | Tasks API | Structured output costs more | S1 $0.092 (8 steps, 113K tokens) vs T1 $0.071 (7 steps, 90K) for the same lookup | Compare repeat runs |
 | Portal | Usage may leave out task traffic | "Browser tasks" showed $0.40 before any traffic was billed; traffic later added $0.54 | A fresh Usage screenshot |
 
@@ -194,11 +197,11 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 
 **How:** I opened every page (Home, Configure, Playground, Models, Indexes, Tasks, Logs & Traces, Usage, Billing, Connect) and compared what it says with the docs. I came back to Usage and the Tasks list after each batch of tests, to see whether the numbers matched the API.
 
-**What happened:** the Logs page is the strongest part of the portal; it made the billing checks in 4.5 possible. The weak spots are numbers that disagree between pages: prices (4.5), credits, Usage totals, browser minutes, and the Tasks success rate (4.12). All portal findings are in 2.3; the screenshots are indexed in section 9.
+**What happened:** the Logs page is the strongest part of the portal; it made the billing checks in 4.5 possible. The weak spots are numbers that disagree between pages: prices (4.5), Usage totals, and the Tasks success rate (4.12). All portal findings are in 2.3; the screenshots are indexed in section 9.
 
 **Evidence:** `experiments/screenshots/` (31 files).
 
-### 4.2 Inference: hidden tokens and the reply cache
+### 4.2 Inference: fixed prompt overhead and the reply cache
 
 **Why:** the cost of every call depends on the tokens billed; the reply cache is a selling point.
 
@@ -212,7 +215,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | "hello" via the API | 88 / 10 | 52 / 98 ms | 88 input tokens for a 1-word message |
 | "hello" via the API, repeated | 0 / 8 | Cache hit, $0.00 | Free, but 8 output tokens instead of 10 |
 
-- **86 hidden tokens.** An empty input later billed exactly 86 input tokens (4.4), so that is the fixed overhead Moss adds to every fastlane-1 call. It is not documented, not shown in Logs, and never billed at the cached price, although the vendor models bill part of their own fixed prefix as cached ("hello" overhead: DeepSeek 45, Kimi 110 with 64 cached, MiniMax 195 with 128 cached). Configure had no system prompt set (screenshot 04), so the tokens are not from me.
+- **86 tokens of fixed overhead.** An empty input later billed exactly 86 input tokens (4.4), so that is the fixed prompt Moss adds to every fastlane-1 call. It is not documented and not shown in Logs. Configure had no system prompt set (screenshot 04), so the tokens are not from me; the reply to a single space, "I am Moss fastlane-1, a model served by Moss" (4.4), suggests the prompt names the model. Vendor models have fixed overhead too ("hello": DeepSeek 45, Kimi 110 with 64 cached, MiniMax 195 with 128 cached). The 86 tokens were never billed at the cached price, which is expected: prefix caches store whole blocks of tokens, and the one fastlane-1 call with cached tokens (E6, 1,664 = 13 x 128) is consistent with 128-token blocks, longer than the 86-token prompt.
 - **Cache hits miscount tokens.** All 4 cache hits in the whole test reported a different output count from the original reply with the same text: 10 vs 8 here, 183 vs 195 (4.3), 13 vs 5 and 3 vs 2 (4.4).
 - **Cache lifetime:** the API "hello" sent 52 minutes after the identical Playground request was not a hit.
 
@@ -256,23 +259,23 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | --- | --- | --- |
 | A1/A2: cache miss vs hit | No header marks the hit; only `input_tokens: 0` does (documented). Output tokens 13 on the miss, 5 on the hit | Documented; miscount is a Bug |
 | B1: `X-Moss-Cache: off` | Billed normally | Works |
-| B2/B3: temperature 1.0, sent twice, "invent a brand-new coffee-shop name" | Second call a free cache hit with the identical name ("Quiet Bean"); output tokens 3 vs 2 | Doc gap |
+| B2/B3: temperature 1.0, sent twice, "invent a brand-new coffee-shop name" | Second call a free cache hit with the identical name ("Quiet Bean"); output tokens 3 vs 2 | Documented (identical requests are cached) |
 | B4: one letter lower-cased | Cache miss: the key is the exact text | Works |
 | C1, C2: "list every waterproof item", "everything for a rainy hike" | 450 and 461 input tokens and **exactly 3 products** each time, from an index with at least 7 rain items | Doc gap |
 | C1: retrieval time | `x-moss-retrieve-ms: 2298`, then 17 ms on C2 | Unconfirmed (cold start?) |
 | C3: `moss_search` tool without `indexes` | 400: "tools[0].indexes must be a list of one or more index names" | Good error |
 | D1 to D6: bad key, unknown model, `previous_response_id`, a list in `instructions`, unknown field, missing index | Clean 400/401s with useful messages; specific codes for model, parameter and index errors, generic `invalid_request_error` for others; no `param` field | Opinion |
-| D7, E1 to E3: `{"input":""}`, cache off | All 4 accepted and billed (86 input tokens each). 4 different invented answers: a political statement on China and the Uyghurs; "I'm Qwen, a large language model developed by Alibaba Group"; a summary of a book preface that does not exist; a 7,309-token HTML dashboard (38 s, about $0.013) | **Bug** |
+| D7, E1 to E3: `{"input":""}`, cache off | All 4 accepted and billed (86 input tokens each). 4 different unrelated answers: a political statement on China and the Uyghurs; "I'm Qwen, a large language model developed by Alibaba Group"; a summary of a book preface that does not exist; a 7,309-token HTML dashboard (38 s, about $0.013) | **Bug** |
 | E4: `{"input":" "}` | Accepted and billed; "I am Moss fastlane-1, a model served by Moss" | **Bug** |
 | E5: `{"input":[]}` | Rejected: 400 "input must be a string or a list of items" | Works |
 | E6: `moss_search` tool with `indexes` | 11 searches, every one returning exactly 3 passages (33 of 33); the answer listed 20 products, including the boots, gaiters and poncho the automatic search missed; 4,709 in / 1,041 out, 6.1 s, about 9x the model cost of an automatic search | Works; confirms 3 per search |
-| Rate-limit headers | `limit-requests: 120`, `remaining-requests: 8 to 10` (the burst bucket) | Doc gap |
+| Rate-limit headers | `limit-requests: 120`, `remaining-requests: 8 to 10` (the documented 10-request burst bucket) | Opinion |
 | Response headers | `server: uvicorn`, `x-moss-box: gad0514` | Opinion |
 
-- **Empty input is the strongest finding.** A voice agent that hears silence sends exactly an empty string from speech-to-text. Moss accepts it, bills it, and the model answers a question nobody asked, once with a political statement no business wants its agent to make. The model also once claimed to be Qwen from Alibaba, so a customer's bot could tell users it is another company's model. With no default output limit, one empty input ran for 38 s. The API already rejects `[]`, so rejecting `""` and whitespace would make validation consistent.
-- **The saved results disagree with the current retrieval docs.** Every one of the 11 `moss_search` calls in E6 returned 3 passages, while the current [`moss_search` docs](https://docs.moss.dev/docs/inference/moss-search.md) say `top_k` defaults to 5 and can be set from 1 to 20. Automatic retrieval also produced 3 products. I did not test an explicit `top_k`, so the supported conclusion is a default-behaviour mismatch, not that retrieval is permanently fixed at 3.
+- **Empty input is the strongest finding.** A voice agent that hears silence sends exactly an empty string from speech-to-text. Moss accepts it, bills it, and the model answers a question nobody asked, once with a political statement no business wants its agent to make. The model also once introduced itself as Qwen from Alibaba, probably its base model showing through, so a customer's bot could tell users it is another company's model. With no default output limit, one empty input ran for 38 s. The API already rejects `[]`, so rejecting `""` and whitespace would make validation consistent.
+- **The saved results disagree with the current retrieval docs.** Every one of the 11 `moss_search` calls in E6 returned 3 passages, while the current [`moss_search` docs](https://docs.moss.dev/docs/inference/moss-search.md) say `top_k` defaults to 5 and can be set from 1 to 20. The model never set `top_k` in its calls, and each result was about 400 characters, far below the documented 8,000-character cap, with no "did not fit" line, so neither the model's choice nor truncation explains it. Automatic retrieval, whose hit count is not documented, also produced 3 products. I did not test an explicit `top_k`, so the supported conclusion is a default-behaviour mismatch, not that retrieval is permanently fixed at 3.
 - **Progress notes are part of the answer.** E6's output holds 11 `mcp_call` items and 4 `message` items: 3 progress notes, then the list. The first note reads "I don't have any product information in my knowledge base yet. Let me search for what this company sells." This is what 4.6 later confirmed through the SDK.
-- **The cache ignores temperature.** Any "regenerate" or "give me options" feature silently returns the same answer unless the developer sends `X-Moss-Cache: off`.
+- **Sampled requests are cached too.** The docs say the reply cache answers an identical request, and two requests at temperature 1.0 with the same text are identical. So any "regenerate" or "give me options" feature returns the same answer unless the developer sends `X-Moss-Cache: off`. This is documented behaviour with a surprising effect; I did not test whether changing only the temperature is a cache miss.
 
 **Evidence:** `experiments/logs/inference/chk_<name>.json`, `_headers.txt`, `_request.json`, `_meta.txt` (status, first byte, total).
 
@@ -293,7 +296,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 | Kimi K3 | $0.0314 | $0.0291 | $0.0279 | 1.08x | 1.12x |
 
 - **The observed billing calculation is consistent, but it is not what the current docs describe.** Every vendor charge equalled the portal's reported vendor cost plus about 20% (1.197x to 1.200x), while the current [Pricing page](https://docs.moss.dev/docs/inference/pricing.md) says ordinary Responses and Chat Completions calls on the Moss key bill at the published model-table prices; it applies the 20% markup to browser tasks. Fastlane-1 matched the docs exactly, but 3 of 4 vendor models matched neither the docs nor the portal price table. This could be stale price tables or an undocumented billing rule. Logs label charges as estimates, and invoices may round differently.
-- **Search-tool requests are logged and charged for part of the work.** The E6 request shows "4 attempts", 868 in / 135 out and a $0.0005 token charge plus 4 retrievals at $0.0020 in Logs; the API response for the same request reported 4,709 in / 1,041 out and 11 searches (screenshot 25). Either the bill is too low or the API usage is too high; one request, so a confirmed mismatch rather than a measured rate.
+- **Search-tool requests are logged and charged for part of the work.** The E6 request shows "4 attempts", 868 in / 135 out and a $0.0005 token charge plus 4 retrievals at $0.0020 in Logs; the API response for the same request reported 4,709 in / 1,041 out and 11 searches (screenshot 25). The docs bill each `moss_search` call as one retrieval, so 11 searches should have been 11 retrievals; the 4 in Logs matches the request's 4 model rounds (3 progress notes and the final answer), so Logs may be counting rounds instead of searches. Either the bill is too low or the API usage is too high; one request, so a confirmed mismatch rather than a measured rate.
 - **Smaller:** the same text counted 92,139 tokens on fastlane-1 vs about 76,100 on the others, so on this prompt fastlane-1 cost more than 3 of the 4 vendor models; Kimi K3 spent 237 of 256 output tokens reasoning about "hello".
 
 **Evidence:** `experiments/logs/inference/prices_20261130_201717.json` (API output), `prices_logs_charges.json` (charges read from Logs), `models_list.json`, screenshots 05, 06, 06b, 23 to 25.
@@ -430,7 +433,7 @@ Listed so they are not mistaken for bugs. Most are useful as suggestions.
 
 **How:** screenshots of the Tasks list after the first tasks (7:12 PM) and after the schema tasks (11:36 PM).
 
-**What happened:** at 7:12 PM the success rate was 67% (2 of 3), counting the impossible goal (P2) as Succeeded. At 11:36 PM it was **86% (6 of 7)**: all three schema tasks that failed Moss's own verification were Succeeded too. 4 of those 6 "successes" found no answer or failed their check; 2 of 7 were genuinely successful. The later tests (books, both injection runs) were genuine successes, so a fresh screenshot would probably show 90% (9 of 10) against 5 of 10 genuine.
+**What happened:** at 7:12 PM the success rate was 67% (2 of 3), counting the impossible goal (P2) as Succeeded. At 11:36 PM it was **86% (6 of 7)**: all three schema tasks that failed Moss's own verification were Succeeded too. 4 of those 6 "successes" found no answer or failed their check, so only 2 of the 7 gave a usable answer. Those 4 were tasks I made impossible or contradictory on purpose, and the agent handled each one honestly; the problem is that the dashboard counts them the same as a real answer. The later tests (books, both injection runs) gave usable answers, so a fresh screenshot would probably show 90% (9 of 10) against 5 of 10 usable answers.
 
 This matches the docs' definition of `completed` ("the agent ended with an answer"), so the status itself is Documented. The problem is presenting completion as success.
 
@@ -527,7 +530,6 @@ Retries are safe, exactly as documented, and the error is specific and says what
 | Cold start: first search after 30+ minutes idle | 2,298 ms seen once; a voice agent's first turn would be slow | `experiments/inference/inf_checks.sh F`, not run |
 | Latency over one reused connection | Would split network distance from connection setup in the client timings | Not run |
 | The rest of the model comparison (`moss-fast`, two more `moss-balanced` runs, `moss-advanced`) on the books task | Accuracy per model and run-to-run consistency | Not run; one `moss-balanced` run done (4.14) |
-| Default task runtime | The docs give different defaults (1,800 s vs 1,200 s / 3,600 s) | Not run |
 | Budgets of $0.05 and $0.10 | Whether realistic caps hold | Not run |
 | The 20-task queue limit, file downloads | Limits documented but not exercised | Not run |
 
@@ -611,12 +613,12 @@ All in `experiments/screenshots/`, captured 2026-11-30 unless noted.
 | `05_portal_model_prices.jpg` | Portal Models page: open model prices |
 | `06_docs_model_prices.jpg` | Docs Models page: the same models with different prices |
 | `06b_docs_prices_as_of_date.jpg` | Docs: prices "as of 2026-11-05" |
-| `07a_usage_table.jpg` | Usage table: 2.9K in / 522 out (cache hits excluded); no remaining balance |
+| `07a_usage_table.jpg` | Usage table: 2.9K in / 522 out (cache hits excluded); no remaining balance on this page |
 | `07b_usage_chart_3.6K.jpg` | Usage chart on the same page: 3.6K (cache hits included) |
 | `08_billing_10_credits.jpg` | Billing plans: "$10 once at signup" |
 | `09_docs_no_allowance.jpg` | Docs Pricing: "no included allowance" |
 | `10_home_checklist.jpg` | Home checklist: 3 of 5 ticked automatically after real use |
-| `11_connect_pip_install.jpg` | Connect: unpinned `pip install moss`; key placeholder not filled in (project ID redacted) |
+| `11_connect_pip_install.jpg` | Connect: `pip install moss`; key placeholder not filled in (project ID redacted) |
 | `11b_docs_pip_version_and_credits.jpg` | Docs Quickstart: `pip install "moss>=1.22.0"` and "add credits first" |
 | `12_playground_hello.webp` | Playground "hello": 116 / 161 ms, "Retrieval 0ms", 88 in (Logs: 51 / 97 ms) |
 | `13_playground_no_indexes.jpg` | Playground defaults to "No indexes" although an index exists |
@@ -628,7 +630,7 @@ All in `experiments/screenshots/`, captured 2026-11-30 unless noted.
 | `17_t1_portal_result.webp` | Task result: hours table with a source link |
 | `18_t1_portal_replay.webp` | Task replay: recording, captions, step screenshots, 7 steps |
 | `19_usage_trends_chart.webp` | Usage trends: one unlabelled axis for bytes and tokens; "Text queries 0" vs 8 retrievals in the table |
-| `20_usage_table_tasks_included.webp` | Usage: Browser tasks $0.40 in a $0.41 total; 4 min of browser time vs 6 billed; no remaining balance |
+| `20_usage_table_tasks_included.webp` | Usage: Browser tasks $0.40 in a $0.41 total; 4 min of browser time vs 6 billed; no remaining balance on this page |
 | `21_usage_inference_tokens_604K.webp` | "Inference tokens" chart: 604K (includes task tokens) vs 4.3K in / 941 out in the table row of the same name |
 | `22_tasks_list_success_67pct.webp` | Tasks list, 7:12 PM: 67% (2 of 3), counting the "couldn't find it" task as Succeeded |
 | `23_logs_step2_requests.webp` | Logs after the price test: the 10 price-test requests with tokens and timings |
