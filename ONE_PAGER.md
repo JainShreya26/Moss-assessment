@@ -14,7 +14,7 @@ I tested Moss as if I were deciding whether to put it behind a customer-facing a
 
 **What I liked.** Grounded answers were correct and did not invent a missing product or price. Three grounded streaming calls produced a server first token in 88 to 96 ms. Ten OpenAI SDK checks passed, including streaming, structured output, function calling, multi-turn input and Chat Completions. Errors were usually actionable.
 
-**What I did not like.** Blank input was accepted and billed five times, producing unrelated answers; one ran to 7,309 output tokens. Fastlane-1 followed a simple language instruction only 3 of 7 times. One search-tool request disagreed with portal usage, and observed vendor-model charges did not consistently match either published price table.
+**What I did not like.** Blank input was accepted and billed all five times; four produced unrelated answers, and one ran to 7,309 output tokens. Fastlane-1 followed a simple language instruction only 3 of 7 times. One search-tool request disagreed with portal usage, and observed vendor-model charges did not consistently match either published price table.
 
 **What I would improve first.** Reject blank input, set a safe default output limit, test instruction following continuously, and give API usage, portal logs and invoices one accounting path.
 
