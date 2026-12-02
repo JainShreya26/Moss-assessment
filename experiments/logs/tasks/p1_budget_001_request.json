@@ -1,0 +1,1 @@
+{"goal":"List the titles of the 10 most recent posts on news.ycombinator.com/newest and the number of comments on each.","environment":{"type":"browser"},"limits":{"max_runtime_seconds":300,"max_cost_usd":0.01}}

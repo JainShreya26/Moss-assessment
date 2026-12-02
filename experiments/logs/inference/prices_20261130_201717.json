@@ -1,0 +1,247 @@
+[
+  {
+    "model": "moss/fastlane-1",
+    "hello": {
+      "http": 200,
+      "seconds": 0.68,
+      "id": "resp_7fe92aced63b476f91ba11f18d3d2bbe",
+      "usage": {
+        "total_tokens": 97,
+        "input_tokens": 87,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 10,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "error": null,
+      "request_id_header": "7fe92aced63b476f91ba11f18d3d2bbe",
+      "expected_cost": {
+        "docs": 3.925e-05,
+        "docs_plus_20pct": 4.71e-05,
+        "portal": null
+      }
+    },
+    "big": {
+      "http": 200,
+      "seconds": 10.46,
+      "id": "resp_a1b57bb2a7eb4f26845d93d1c03eabae",
+      "usage": {
+        "total_tokens": 92382,
+        "input_tokens": 92139,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 243,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "error": null,
+      "request_id_header": "a1b57bb2a7eb4f26845d93d1c03eabae",
+      "expected_cost": {
+        "docs": 0.02346,
+        "docs_plus_20pct": 0.028152,
+        "portal": null
+      }
+    }
+  },
+  {
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "hello": {
+      "http": 200,
+      "seconds": 1.31,
+      "id": "resp_070cce55ddef440f880b95ccac5a12fb",
+      "usage": {
+        "total_tokens": 82,
+        "input_tokens": 45,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 37,
+        "output_tokens_details": {
+          "reasoning_tokens": 27
+        }
+      },
+      "error": null,
+      "request_id_header": "070cce55ddef440f880b95ccac5a12fb",
+      "expected_cost": {
+        "docs": 3.474e-05,
+        "docs_plus_20pct": 4.1688000000000005e-05,
+        "portal": 6.948e-05
+      }
+    },
+    "big": {
+      "http": 200,
+      "seconds": 8.49,
+      "id": "resp_f36ff49e5c784ece86df724f2433492e",
+      "usage": {
+        "total_tokens": 76734,
+        "input_tokens": 76094,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 640,
+        "output_tokens_details": {
+          "reasoning_tokens": 412
+        }
+      },
+      "error": null,
+      "request_id_header": "f36ff49e5c784ece86df724f2433492e",
+      "expected_cost": {
+        "docs": 0.014157719999999999,
+        "docs_plus_20pct": 0.016989263999999997,
+        "portal": 0.028315439999999997
+      }
+    }
+  },
+  {
+    "model": "deepseek/deepseek-v4.1-flash",
+    "hello": {
+      "http": 200,
+      "seconds": 0.61,
+      "id": "resp_c1d82c8d3cc648af999cce006f423467",
+      "usage": {
+        "total_tokens": 98,
+        "input_tokens": 45,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 53,
+        "output_tokens_details": {
+          "reasoning_tokens": 42
+        }
+      },
+      "error": null,
+      "request_id_header": "c1d82c8d3cc648af999cce006f423467",
+      "expected_cost": {
+        "docs": 3.4229999999999996e-05,
+        "docs_plus_20pct": 4.107599999999999e-05,
+        "portal": 3.8815199999999994e-05
+      }
+    },
+    "big": {
+      "http": 200,
+      "seconds": 3.55,
+      "id": "resp_7dda77029dbe4d5b8025306538a3afbe",
+      "usage": {
+        "total_tokens": 76371,
+        "input_tokens": 76091,
+        "input_tokens_details": {
+          "cached_tokens": 0
+        },
+        "output_tokens": 280,
+        "output_tokens_details": {
+          "reasoning_tokens": 22
+        }
+      },
+      "error": null,
+      "request_id_header": "7dda77029dbe4d5b8025306538a3afbe",
+      "expected_cost": {
+        "docs": 0.004276914,
+        "docs_plus_20pct": 0.005132296799999999,
+        "portal": 0.004847281199999999
+      }
+    }
+  },
+  {
+    "model": "minimax/minimax-m3.1-flash",
+    "hello": {
+      "http": 200,
+      "seconds": 0.97,
+      "id": "resp_943adcfa9b52415bbae81ab845a26836",
+      "usage": {
+        "total_tokens": 264,
+        "input_tokens": 195,
+        "input_tokens_details": {
+          "cached_tokens": 128
+        },
+        "output_tokens": 69,
+        "output_tokens_details": {
+          "reasoning_tokens": 58
+        }
+      },
+      "error": null,
+      "request_id_header": "943adcfa9b52415bbae81ab845a26836",
+      "expected_cost": {
+        "docs": 3.2022e-05,
+        "docs_plus_20pct": 3.8426399999999995e-05,
+        "portal": 6.4044e-05
+      }
+    },
+    "big": {
+      "http": 200,
+      "seconds": 6.83,
+      "id": "resp_45e9b12e9503438cb8cfb64c6ce6c25d",
+      "usage": {
+        "total_tokens": 76682,
+        "input_tokens": 76238,
+        "input_tokens_details": {
+          "cached_tokens": 128
+        },
+        "output_tokens": 444,
+        "output_tokens_details": {
+          "reasoning_tokens": 137
+        }
+      },
+      "error": null,
+      "request_id_header": "45e9b12e9503438cb8cfb64c6ce6c25d",
+      "expected_cost": {
+        "docs": 0.0070108919999999995,
+        "docs_plus_20pct": 0.008413070399999998,
+        "portal": 0.014021783999999999
+      }
+    }
+  },
+  {
+    "model": "moonshotai/kimi-k3",
+    "hello": {
+      "http": 200,
+      "seconds": 2.2,
+      "id": "resp_56b14b7d535a4734a19bb241c4e94f60",
+      "usage": {
+        "total_tokens": 366,
+        "input_tokens": 110,
+        "input_tokens_details": {
+          "cached_tokens": 64
+        },
+        "output_tokens": 256,
+        "output_tokens_details": {
+          "reasoning_tokens": 237
+        }
+      },
+      "error": null,
+      "request_id_header": "56b14b7d535a4734a19bb241c4e94f60",
+      "expected_cost": {
+        "docs": 0.0033471000000000004,
+        "docs_plus_20pct": 0.00401652,
+        "portal": 0.004939776
+      }
+    },
+    "big": {
+      "http": 200,
+      "seconds": 8.13,
+      "id": "resp_19cae4deb7574b208b9421eb1b828f3d",
+      "usage": {
+        "total_tokens": 76692,
+        "input_tokens": 76152,
+        "input_tokens_details": {
+          "cached_tokens": 64
+        },
+        "output_tokens": 540,
+        "output_tokens_details": {
+          "reasoning_tokens": 257
+        }
+      },
+      "error": null,
+      "request_id_header": "19cae4deb7574b208b9421eb1b828f3d",
+      "expected_cost": {
+        "docs": 0.02907992,
+        "docs_plus_20pct": 0.034895904,
+        "portal": 0.027912652799999996
+      }
+    }
+  }
+]

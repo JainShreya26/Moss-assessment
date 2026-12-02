@@ -1,0 +1,1 @@
+{"goal":"Find out whether the San Francisco Public Library Main Library is open on Sundays, and its Sunday hours.","environment":{"type":"browser"},"output_schema":{"type":"object","properties":{"sunday_open":{"type":"boolean","enum":[false]},"sunday_hours":{"type":"string"}},"required":["sunday_open","sunday_hours"]},"limits":{"max_runtime_seconds":300,"max_cost_usd":0.3}}

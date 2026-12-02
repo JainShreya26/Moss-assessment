@@ -1,0 +1,19 @@
+{
+  "source": "Portal Logs & Traces request details, read 2026-11-30 (Charge panel says: Charges are estimates; the invoice rounds once per model and route.)",
+  "requests": [
+    {"id": "a1b57bb2a7eb4f26845d93d1c03eabae", "model": "moss/fastlane-1", "call": "big", "lane": "1 attempt on the primary lane", "ran_on": "Moss GPUs", "tokens": "92,139 in, 243 out", "charge": "$0.0235"},
+    {"id": "7fe92aced63b476f91ba11f18d3d2bbe", "model": "moss/fastlane-1", "call": "hello", "lane": "1 attempt on the primary lane", "ran_on": "Moss GPUs", "tokens": "87 in, 10 out", "charge": "$0.0001"},
+    {"id": "f36ff49e5c784ece86df724f2433492e", "model": "deepseek/deepseek-v4.1-flash-1017", "call": "big", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "76,094 in, 640 out, 412 reasoning", "charge": "$0.0108 (vendor cost $0.0090)"},
+    {"id": "070cce55ddef440f880b95ccac5a12fb", "model": "deepseek/deepseek-v4.1-flash-1017", "call": "hello", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "45 in, 37 out, 27 reasoning", "charge": "$0.0001 (vendor cost < $0.0001)"},
+    {"id": "7dda77029dbe4d5b8025306538a3afbe", "model": "deepseek/deepseek-v4.1-flash", "call": "big", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "76,091 in, 280 out, 22 reasoning", "charge": "$0.0096 (vendor cost $0.0080)"},
+    {"id": "c1d82c8d3cc648af999cce006f423467", "model": "deepseek/deepseek-v4.1-flash", "call": "hello", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "45 in, 53 out, 42 reasoning", "charge": "$0.0001 (vendor cost < $0.0001)"},
+    {"id": "45e9b12e9503438cb8cfb64c6ce6c25d", "model": "minimax/minimax-m3.1-flash", "call": "big", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "76,238 in, 128 cached, 444 out, 137 reasoning", "charge": "$0.0140 (vendor cost $0.0117)"},
+    {"id": "943adcfa9b52415bbae81ab845a26836", "model": "minimax/minimax-m3.1-flash", "call": "hello", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "195 in, 128 cached, 69 out, 58 reasoning", "charge": "$0.0001 (vendor cost < $0.0001)"},
+    {"id": "19cae4deb7574b208b9421eb1b828f3d", "model": "moonshotai/kimi-k3", "call": "big", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "76,152 in, 64 cached, 540 out, 257 reasoning", "charge": "$0.0314 (vendor cost $0.0262)"},
+    {"id": "56b14b7d535a4734a19bb241c4e94f60", "model": "moonshotai/kimi-k3", "call": "hello", "lane": "1 attempt on the vendor lane", "ran_on": "Moss key", "tokens": "110 in, 64 cached, 256 out, 237 reasoning", "charge": "$0.0030 (vendor cost $0.0025)"},
+    {"id": "975d7bc54f1a4b298955ca46ad4042dd", "model": "moss/fastlane-1", "call": "step 1 E6, moss_search tool", "lane": "4 attempts, answered on the primary lane", "ran_on": "Moss GPUs", "tokens": "868 in, 135 out", "charge": "$0.0005", "retrievals": "4, $0.0020", "api_usage_for_same_request": "4,709 in (1,664 cached), 1,041 out"},
+    {"id": "7e5ee267be7f42ee92d49772d02b7546", "model": "moss/fastlane-1", "call": "step 1 E3, empty input", "tokens": "86 in, 7,309 out", "charge": "$0.0128"},
+    {"id": "d0eb4a0d78ad41229d6d4235d64f7163", "model": "moss/fastlane-1", "call": "step 1 C1, grounded", "tokens": "450 in, 88 out", "charge": "$0.0003", "retrievals": "1, $0.0005"},
+    {"id": "9b401e015ba947e8b9f0e25cc607f763", "model": "moss/fastlane-1", "call": "step 1 A2, cache hit", "lane": "1 attempt on the cache lane", "ran_on": "Reply cache", "tokens": "0 in, 5 out", "charge": "$0.00 (vendor cost $0.00)"}
+  ]
+}

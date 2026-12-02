@@ -1,0 +1,1 @@
+{"error":{"message":"environment must be {\"type\": \"browser\"}; v0 runs browser tasks only","type":"invalid_request_error","code":"invalid_request_error","request_id":"8278354d9ef44fe0bd8e958abf6bf0e0"}}

@@ -1,0 +1,1 @@
+{"error":{"message":"limits.max_cost_usd must be a number from 0.01 to 50","type":"invalid_request_error","code":"invalid_request_error","request_id":"076684f6cdee44769d10a629760116be"}}

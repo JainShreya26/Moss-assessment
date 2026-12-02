@@ -1,0 +1,90 @@
+{
+  "openai_sdk_version": "2.6.1",
+  "model": "moss/fastlane-1",
+  "results": [
+    {
+      "check": "1 basic responses.create",
+      "result": "PASS",
+      "note": "text='ready' usage_in=92",
+      "seconds": 0.96
+    },
+    {
+      "check": "2 streaming (stream=True)",
+      "result": "PASS",
+      "note": "5 text deltas, completed event=yes, event types=['response.completed', 'response.content_part.added', 'response.content_part.done', 'response.created', 'response.in_progress', 'response.output_item.added', 'response.output_item.done', 'response.output_text.delta', 'response.output_text.done']",
+      "seconds": 0.21
+    },
+    {
+      "check": "3 instructions (system prompt)",
+      "result": "FAIL",
+      "note": "text=\"The sky is **blue** on a clear day.\\n\\nThis happens because of a process called **Rayleigh scattering**. When sunlight enters Earth's atmosphere, it collides with gas molecules (mostly nitrogen and oxygen). Blue light has a shorter wavelength than other colors in the visible spectrum, so it scatters much more strongly in all directions. This scattered blue light is what reaches our eyes, making the sky appear blue.\\n\\n(If you look at the sun directly, it often appears yellow or white because the shorter wavelengths like blue and violet are scattered away, leaving the longer wavelengths to reach you more directly.)\" input_tokens=125",
+      "seconds": 0.9
+    },
+    {
+      "check": "4 max_output_tokens=16 truncates",
+      "result": "PASS",
+      "note": "status=incomplete incomplete_reason=max_output_tokens output_tokens=16",
+      "seconds": 0.23
+    },
+    {
+      "check": "5 temperature=0 gives the same answer twice",
+      "result": "PASS",
+      "note": "a='Mango' b='Mango'",
+      "seconds": 0.25
+    },
+    {
+      "check": "6 structured output (text.format json_schema, strict)",
+      "result": "PASS",
+      "note": "json={'name': 'Azure Sky Rain Shield', 'price_usd': 12.5, 'in_stock': True}",
+      "seconds": 0.36
+    },
+    {
+      "check": "7 function calling, round trip without previous_response_id",
+      "result": "PASS",
+      "note": "call=get_weather({\"city\": \"Paris\"}) then text='The weather in Paris right now is 18\u00b0C and sunny.'",
+      "seconds": 0.49
+    },
+    {
+      "check": "8 multi-turn by resending the history",
+      "result": "PASS",
+      "note": "text='Your name is Sam.'",
+      "seconds": 0.14
+    },
+    {
+      "check": "9 previous_response_id (docs: unsupported)",
+      "result": "EXPECTED-ERROR",
+      "note": "HTTP 400 BadRequestError: {'message': 'previous_response_id is not supported. Send the whole conversation in input.', 'type': 'invalid_request_error', 'code': 'unsupported_parameter', 'request_id': '2c180e09d2194aa1b479d85eea27d50b'}",
+      "seconds": 0.24
+    },
+    {
+      "check": "10 grounding via extra_headers X-Moss-Indexes",
+      "result": "PASS",
+      "note": "text='The Cotton Crewneck T-Shirt comes in ten colors.' in=432",
+      "seconds": 0.18
+    },
+    {
+      "check": "11 chat.completions.create",
+      "result": "PASS",
+      "note": "text='ok' usage=89/2",
+      "seconds": 0.14
+    },
+    {
+      "check": "12 models.list()",
+      "result": "PASS",
+      "note": "19 models, fastlane listed=True",
+      "seconds": 0.05
+    },
+    {
+      "check": "13 wrong key raises AuthenticationError",
+      "result": "EXPECTED-ERROR",
+      "note": "HTTP 401 AuthenticationError: {'message': 'The project credentials were rejected', 'type': 'authentication_error', 'code': 'authentication_error', 'request_id': '0d4adc8298274b7da27fd50ee8427a62'}",
+      "seconds": 0.26
+    },
+    {
+      "check": "14 moss_search tool: does output_text include the model's progress notes?",
+      "result": "FAIL",
+      "note": "3 message items, 7 searches, output_text 1923 chars vs final message 1685; starts 'Let me pull the full catalog so I can give you a genuinely complete list, and check for ot'",
+      "seconds": 4.61
+    }
+  ]
+}

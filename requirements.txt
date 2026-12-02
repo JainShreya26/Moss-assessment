@@ -1,0 +1,3 @@
+# Python 3.12. Only the OpenAI SDK scripts need a third-party package;
+# everything else uses the standard library, curl and bash.
+openai==2.6.1

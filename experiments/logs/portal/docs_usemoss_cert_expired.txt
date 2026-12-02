@@ -1,0 +1,18 @@
+# docs.usemoss.dev TLS certificate check, run 2026-11-30T23:54Z from the project Mac
+
+$ curl -sS https://docs.usemoss.dev
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+
+$ openssl s_client -connect docs.usemoss.dev:443 | openssl x509 -noout -subject -issuer -dates
+subject=CN = docs.usemoss.dev
+issuer=C = US, O = Let's Encrypt, CN = R13
+notBefore=Jan  3 05:14:18 2026 GMT
+notAfter=Apr  3 05:14:17 2026 GMT
+
+$ curl -sS -o /dev/null -w "%{http_code}" https://docs.moss.dev/llms.txt
+200

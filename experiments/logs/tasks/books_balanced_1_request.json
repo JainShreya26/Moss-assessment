@@ -1,0 +1,1 @@
+{"goal":"On books.toscrape.com, open the Mystery category and find the 3 cheapest books in that category. Give the title and price of each.","environment":{"type":"browser","start_url":"https://books.toscrape.com"},"model":"moss-balanced","limits":{"max_runtime_seconds":600,"max_cost_usd":0.5}}

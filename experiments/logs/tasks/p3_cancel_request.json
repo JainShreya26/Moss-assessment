@@ -1,0 +1,1 @@
+{"goal":"Compare the prices of the three cheapest laptops on the first page of a major electronics retailer.","environment":{"type":"browser"},"limits":{"max_runtime_seconds":300,"max_cost_usd":0.3}}

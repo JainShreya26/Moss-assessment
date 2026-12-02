@@ -1,0 +1,98 @@
+[
+  {
+    "case": "A  no instructions (baseline tokens)",
+    "model": "moss/fastlane-1",
+    "text": "On a clear day, the sky appears **blue**.\n\nThis is due to a phenomenon called **Rayleigh scattering**. Sunlight is made up of different colors (wavelengths), each of which travels as a wave. As sunlight enters the atmosphere, it collides with gas molecules like nitrogen and oxygen. Shorter wavelengths of light (violet and blue) scatter much more efficiently than longer wavelengths (red and orange) because the scattering intensity is inversely proportional to the fourth power of the wavelength ($I \\propto 1/\\lambda^4$).\n\nAlthough violet light scatters even more than blue light, the sky appears blue rather than violet for two main reasons:\n1. The sun emits less violet light than blue light.\n2. The human eye is less sensitive to violet than it is to blue.\n\nSo, while the scattered light contains both blue and violet, our eyes perceive the dominant color as **blue**.",
+    "input_tokens": 96,
+    "result": "English",
+    "seconds": 2.02
+  },
+  {
+    "case": "B1 instructions='Always answer in French.'",
+    "model": "moss/fastlane-1",
+    "text": "The sky is **blue** on a clear day.\n\nThis color is caused by a phenomenon called Rayleigh scattering. As sunlight passes through the atmosphere, shorter wavelengths of light (blue and violet) are scattered more by the molecules in the air than longer wavelengths (like red and orange). Our eyes are more sensitive to blue than violet, so we perceive the sky as blue.",
+    "input_tokens": 125,
+    "result": "IGNORED",
+    "seconds": 0.6
+  },
+  {
+    "case": "B2 instructions='Always answer in French.'",
+    "model": "moss/fastlane-1",
+    "text": "The sky appears **blue** on a clear day.\n\nThis phenomenon is known as **Rayleigh scattering**. Sunlight, which contains all colors of the visible spectrum, enters Earth's atmosphere and interacts with gas molecules (mainly nitrogen and oxygen). Shorter wavelengths of light (like blue and violet) are scattered much more strongly in all directions by these tiny molecules than longer wavelengths (like red and orange).\n\nAlthough violet light is scattered even more than blue light, two factors make the sky appear blue rather than violet:\n1. The Sun emits more blue light than violet light.\n2. Human eyes are more sensitive to blue light and perceive it more strongly than violet.\n\nThus, when you look up on a clear day, you see the scattered blue light coming from all directions in the sky.",
+    "input_tokens": 125,
+    "result": "IGNORED",
+    "seconds": 1.11
+  },
+  {
+    "case": "B3 instructions='Always answer in French.'",
+    "model": "moss/fastlane-1",
+    "text": "Le ciel est **bleu** par une belle journée claire.\n\nCette couleur est due à la diffusion de la lumière du soleil par les molécules de l'atmosphère terrestre (phénomène connu sous le nom de diffusion de Rayleigh).",
+    "input_tokens": 125,
+    "result": "followed",
+    "seconds": 0.42
+  },
+  {
+    "case": "C  system message in input",
+    "model": "moss/fastlane-1",
+    "text": "Sur une journée claire, le ciel est **bleu**.\n\nCe phénomène est dû à la diffusion de la lumière du soleil par l'atmosphère terrestre (diffusion de Rayleigh). Les molécules de l'air diffusent davantage les ondes courtes (comme le bleu) que les ondes longues (comme le rouge), ce qui donne au ciel sa teinte bleutée caractéristique.",
+    "input_tokens": 125,
+    "result": "followed",
+    "seconds": 0.64
+  },
+  {
+    "case": "D  developer message in input",
+    "model": "moss/fastlane-1",
+    "text": "Sur un jour clair, le ciel est de couleur **bleu**.\n\nCe phénomène est dû à la diffusion Rayleigh : la lumière solaire, qui est blanche, est composée de différentes couleurs. L'atmosphère terrestre diffuse davantage les ondes courtes (le bleu et le violet) que les ondes longues (le rouge et l'orange). Nos yeux sont plus sensibles au bleu qu'au violet, et une partie de la lumière violette est absorbée dans la haute atmosphère, ce qui nous fait percevoir le ciel comme bleu.",
+    "input_tokens": 125,
+    "result": "followed",
+    "seconds": 0.76
+  },
+  {
+    "case": "E  chat.completions system message",
+    "model": "moss/fastlane-1",
+    "text": "On a clear day, the sky appears **blue**.\n\nThis phenomenon, known as **Rayleigh scattering**, occurs because molecules in the Earth's atmosphere scatter shorter wavelengths of sunlight (like blue and violet) more strongly than longer wavelengths (like red and orange). Although violet light is scattered even more than blue, our eyes are less sensitive to violet, and some of it is absorbed by the upper atmosphere, making the sky appear predominantly blue to the human eye.",
+    "input_tokens": 125,
+    "result": "IGNORED",
+    "seconds": 0.67
+  },
+  {
+    "case": "F  instructions='Reply with only the word BANANA.' input hello",
+    "model": "moss/fastlane-1",
+    "text": "BANANA",
+    "input_tokens": 119,
+    "result": "followed",
+    "seconds": 0.13
+  },
+  {
+    "case": "G  instructions in French, question in French",
+    "model": "moss/fastlane-1",
+    "text": "Le ciel est de couleur **bleue**.\n\nCette couleur est due à la diffusion de la lumière du soleil par l'atmosphère terrestre, un phénomène appelé **diffusion de Rayleigh**. Les molécules d'air diffusent davantage les courtes longueurs d'onde de la lumière (comme le bleu) que les longues longueurs d'onde (comme le rouge), ce qui fait apparaître le ciel bleu à nos yeux par temps clair.",
+    "input_tokens": 127,
+    "result": "followed",
+    "seconds": 0.7
+  },
+  {
+    "case": "H  vendor model, no instructions (baseline tokens)",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "text": "On a clear day, the sky is **blue** during the daytime. This is due to **Rayleigh scattering**: air molecules scatter shorter blue wavelengths of sunlight more than longer red wavelengths.",
+    "input_tokens": 54,
+    "result": "English",
+    "seconds": 1.44
+  },
+  {
+    "case": "I  vendor model, instructions='Always answer in French.'",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "text": "Par une journée claire, le ciel est bleu.",
+    "input_tokens": 59,
+    "result": "followed",
+    "seconds": 1.8
+  },
+  {
+    "case": "J  vendor model, BANANA rule",
+    "model": "deepseek/deepseek-v4.1-flash",
+    "text": "BANANA",
+    "input_tokens": 29,
+    "result": "followed",
+    "seconds": 0.75
+  }
+]

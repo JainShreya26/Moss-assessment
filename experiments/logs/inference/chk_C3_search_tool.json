@@ -1,0 +1,1 @@
+{"error":{"message":"tools[0].indexes must be a list of one or more index names","type":"invalid_request_error","code":"invalid_request_error","request_id":"41d829acf1194264a65333bf096d8cfe"}}
