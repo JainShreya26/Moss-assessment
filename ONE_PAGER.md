@@ -31,3 +31,5 @@ I tested Moss as if I were choosing it for a customer-facing agent: every portal
 **Results.** 5 correct answers, 4 trap tasks answered honestly (the impossible goal and three schema traps), 1 task stopped by its budget and 1 cancelled.
 
 Scripts, raw requests and responses, and screenshots: [github.com/JainShreya26/Moss-assessment](https://github.com/JainShreya26/Moss-assessment)
+
+I used Claude (an AI assistant) to write the test scripts, analyse results and organise the evidence README. I ran the tests and wrote this review. Details are in the README under "How I used AI".

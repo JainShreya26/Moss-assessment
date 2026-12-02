@@ -33,6 +33,7 @@ Sample sizes are given as counts ("3 of 7"), because most tests ran a few times,
 7. [Reproducing the tests](#7-reproducing-the-tests)
 8. [Repository layout](#8-repository-layout)
 9. [Screenshot index](#9-screenshot-index)
+10. [How I used AI](#10-how-i-used-ai)
 
 ---
 
@@ -639,3 +640,22 @@ All in `experiments/screenshots/`, captured 2026-11-30 unless noted.
 | `25_logs_search_tool_4_attempts.jpg` | The search-tool request in Logs: "4 attempts", 868 in / 135 out, $0.0005 plus $0.0020 retrievals (the API reported 4,709 in / 1,041 out) |
 | `26_tasks_list_86pct_costs_changed.webp` | Tasks list, 11:36 PM: 86% (6 of 7) with the failed schema checks counted as Succeeded; T1, P2 and P3 now $0.106, $0.149 and $0.383 |
 | `27_billing_current_balance.jpg` | Settings > Billing, 2026-12-01: current balance $8.38, the only page that shows what is left |
+
+---
+
+## 10. How I used AI
+
+I used Claude Code throughout this review.
+
+Claude helped with:
+- Writing the test scripts in `experiments/` (the shell and Python scripts and the prompt-injection page), and checking them against a local mock before I spent credits.
+- Planning the experiments, including the trap tasks, the answer keys and the order to run them in.
+- Explaining infrastructure ideas I was newer to, such as prompt caching and token billing.
+- Analysing the saved responses: the token and price arithmetic, and tracing the late rise in task costs to browser traffic.
+- Drafting and organising this README.
+- Cleaning up the repo.
+
+I did:
+- Ran every paid API call and browser task from my own terminal (the API key was never shared with Claude), used the portal and took the screenshots.
+- Chose what to test, judged which findings mattered and decided how to label them.
+- Wrote the one-pager.
